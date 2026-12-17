@@ -1,0 +1,53 @@
+{
+  "name": "netsuite-core",
+  "version": "1.0.0",
+  "license": "MIT",
+  "author": "Gildder Guerrero",
+  "keywords": [
+    "netsuite",
+    "suitescript",
+    "suitescript-2.1",
+    "typescript",
+    "suiteql",
+    "suitecloud",
+    "sdf",
+    "amd"
+  ],
+  "description": "Typed SuiteScript 2.1 adapters for queries, records, files, tasks and integrations",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "docs",
+    "CHANGELOG.md"
+  ],
+  "typesVersions": {
+    "*": {
+      "*": [
+        "dist/*"
+      ],
+      "dist/*": [
+        "dist/*"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/clean.cjs && tsc && node scripts/amd.cjs",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
