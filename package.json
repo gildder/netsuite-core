@@ -1,8 +1,20 @@
 {
   "name": "netsuite-core",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "author": "Gildder Guerrero",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gildder/netsuite-core.git"
+  },
+  "homepage": "https://github.com/gildder/netsuite-core#readme",
+  "bugs": {
+    "url": "https://github.com/gildder/netsuite-core/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "keywords": [
     "netsuite",
     "suitescript",

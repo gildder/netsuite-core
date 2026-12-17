@@ -2,6 +2,10 @@
 
 All notable changes to `netsuite-core` are recorded here. This repository keeps a cumulative package; milestone numbers describe when capabilities were added, not separate npm packages.
 
+## 1.0.2
+
+- Verify the package archive and publish stable main releases through npm trusted publishing.
+
 ## 1.0.1
 
 - Add branch-based version preparation, pull request checks and GitHub releases for squash merges to main.
