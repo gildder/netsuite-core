@@ -48,8 +48,19 @@ test('reject collisions before and after publication and bound verification retr
       () => calls++, async () => {}), /integrity|not visible/);
   }
   assert.equal(calls, 1);
-  const counts = { uploads: 0, reads: 0, waits: 0 };
+  const counts = { uploads: 0, reads: 0, waits: 0, delay: 0 };
   await assert.rejects(publish('same', async () => { counts.reads++; return null; },
-    () => counts.uploads++, async () => counts.waits++), /not visible/);
-  assert.deepEqual(counts, { uploads: 1, reads: 9, waits: 8 });
+    () => counts.uploads++, async ms => { counts.waits++; counts.delay += ms; }), /not visible/);
+  assert.deepEqual(counts, { uploads: 1, reads: 32, waits: 30, delay: 300000 });
+});
+
+test('processing can last beyond forty seconds and succeed at the final boundary', async () => {
+  for (const visibleAt of [60000, 300000]) {
+    let uploads = 0, elapsed = 0, reads = 0;
+    await publish('same', async () => { reads++; return elapsed >= visibleAt ? 'same' : null; },
+      () => uploads++, async ms => { elapsed += ms; });
+    assert.equal(uploads, 1);
+    assert.equal(elapsed, visibleAt);
+    assert.equal(reads, visibleAt / 10000 + 2);
+  }
 });

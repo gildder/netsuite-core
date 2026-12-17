@@ -57,10 +57,10 @@ async function publish(integrity, read, send, pause = wait) {
   let current = await read();
   if (current === null) {
     await send();
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i <= 30; i++) {
       current = await read();
       if (current !== null) break;
-      await pause(5000);
+      if (i < 30) await pause(10000);
     }
   }
   if (current === null) throw new Error('Published package not visible yet; retry this job');
