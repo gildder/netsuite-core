@@ -138,6 +138,9 @@ permissions or behavior in a live NetSuite account.
 
 ## Changelog
 
+Maintainers: see the [release checklist](https://github.com/gildder/netsuite-core/blob/main/RELEASING.md)
+for automated npm publishing, verification and recovery.
+
 See the [release history](CHANGELOG.md).
 
 ## License

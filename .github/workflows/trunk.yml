@@ -18,6 +18,8 @@ jobs:
       pull-requests: read
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      integrity: ${{ steps.archive.outputs.integrity }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,8 +53,24 @@ jobs:
           tag=$(node scripts/version.cjs tag)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=low --registry=https://registry.npmjs.org/
       - run: npm test
-      - run: npm pack --dry-run --ignore-scripts
+      - run: npm pack --ignore-scripts
+      - name: Inspect the exact package and record SHA-512
+        id: archive
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          PRIVATE_TERMS: ${{ github.event_name == 'push' && secrets.PRIVATE_TERMS || '' }}
+        run: |
+          export TAG="${TAG:-v$(node -p "require('./package.json').version")}"
+          node scripts/publish.cjs check
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: github.event_name == 'push'
+        with:
+          name: npm-package-${{ github.run_attempt }}
+          path: netsuite-core-*.tgz
+          if-no-files-found: error
 
   release:
     needs: verify
@@ -78,3 +96,35 @@ jobs:
           if ! gh release view "$TAG" >/dev/null; then
             gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
           fi
+
+  publish-npm:
+    needs: [verify, release]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'gildder/netsuite-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm-production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/publish.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Require an OIDC-capable npm CLI
+        run: |
+          version=$(npm --version)
+          test "$(printf '%s\n' 11.5.1 "$version" | sort -V | head -1)" = 11.5.1
+      - uses: actions/download-artifact@v5
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+      - name: Publish verified tarball and compare registry integrity
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          EXPECTED_INTEGRITY: ${{ needs.verify.outputs.integrity }}
+        run: node scripts/publish.cjs publish

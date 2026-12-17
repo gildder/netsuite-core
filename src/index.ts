@@ -13,4 +13,4 @@ export { createHttp, type HttpRequest, type HttpResponse, type HttpsSource } fro
 export { createCache, type CacheSource } from './cache';
 export { createTask, type TaskSource, type ScriptTaskOptions } from './task';
 /** Version of the public netsuite-core API; keep in sync with package.json. */
-export const CORE_VERSION = '1.0.1';
+export const CORE_VERSION = '1.0.2';

@@ -62,13 +62,14 @@ Disallow bypass, deletion and force pushes. Protect v* tags from update/deletion
 but permit creation by the workflow. These are GitHub settings, not enforced by
 this file. Bootstrap the workflow through a reviewed PR before requiring its check.
 
-.github/workflows/trunk.yml validates the PR version, builds, tests and previews
-packaging. On a main push it requires exactly one associated merged PR and one
-new single-parent commit. Only after verification can the release job create
-vX.Y.Z at that exact SHA and generate a GitHub Release. It never pushes a version
-commit, publishes to npm or deploys to NetSuite. Do not give PR tests write access.
+.github/workflows/trunk.yml validates the PR version, audits dependencies, builds,
+tests and inspects the package. A main push must match exactly one merged PR and
+one new single-parent commit. The release job creates vX.Y.Z at that exact SHA
+and a GitHub Release. Only publish-npm may request an OIDC token. It publishes
+the verified archive, not a rebuild. Never give PR tests write or OIDC access.
 
 If PR metadata is delayed or an API request fails, inspect the run and re-run
 the failed jobs for the original SHA. Never move a conflicting tag. Resolve stale
 versions before merging. Review workflow or release-script changes carefully.
-Keep npm publication manual and separate from GitHub releases.
+Follow [the release checklist](RELEASING.md). Never store npm tokens or deploy
+to NetSuite in this workflow. Do not publish manually to bypass a failed check.
