@@ -121,6 +121,10 @@ coercion. Missing or blank text returns `MISSING`; a type mismatch returns
 
 ## Development
 
+See [AGENTS.md](https://github.com/gildder/netsuite-core/blob/main/AGENTS.md) for branch names, release
+rules and checks. On a short-lived branch, update from `origin/main` and run
+`npm run release:prepare` before submitting a pull request.
+
 From the library repository, use Node.js 24 and npm:
 
 ```sh

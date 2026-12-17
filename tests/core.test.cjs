@@ -55,7 +55,10 @@ test('generic package exposes each independent entry', () => {
 
 test('release metadata is consistent and exposed by the AMD root', () => {
   const manifest = require('../package.json');
-  assert.equal(manifest.version, '1.0.0');
+  const lock = require('../package-lock.json');
+  assert.match(manifest.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[''].version, manifest.version);
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.license, 'MIT');
   assert.equal(load('index').CORE_VERSION, manifest.version);

@@ -1,0 +1,80 @@
+name: Trunk
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate PR version
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BRANCH: ${{ github.head_ref }}
+        run: node scripts/version.cjs check
+      - name: Identify the merged PR and validate its version
+        id: version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BEFORE"
+          pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
+          BRANCH=$(jq -er --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            [.[] | select(.merged_at and .base.ref == "main" and
+              .base.repo.full_name == $repo and .merge_commit_sha == $sha)]
+            | if length == 1 then .[0].head.ref else error("Expected one merged PR") end
+          ' <<< "$pulls")
+          export BRANCH
+          tag=$(node scripts/version.cjs tag)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm pack --dry-run --ignore-scripts
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - name: Create tag and GitHub release without moving existing tags
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          api="repos/$GH_REPO/git"
+          if ! gh api "$api/ref/tags/$TAG" --silent; then
+            gh api "$api/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
+          actual=$(gh api "$api/ref/tags/$TAG" --jq '.object.sha')
+          test "$actual" = "$GITHUB_SHA" || { echo "Tag already points elsewhere"; exit 1; }
+          if ! gh release view "$TAG" >/dev/null; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
