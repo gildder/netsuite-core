@@ -1,6 +1,6 @@
 {
   "name": "netsuite-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "author": "Gildder Guerrero",
   "keywords": [
@@ -43,6 +43,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "release:prepare": "node scripts/version.cjs prepare",
     "build": "node scripts/clean.cjs && tsc && node scripts/amd.cjs",
     "test": "npm run build && node --test tests/*.test.cjs",
     "prepack": "npm run build"
