@@ -49,7 +49,12 @@ and CI changes. A GitHub Release alone does **not** confirm npm publication.
 - For an interrupted publish, re-run failed jobs on the original run. Only an
   exact-version HTTP 404 permits a publish attempt. Identical registry integrity
   means success without another upload. A different digest is a hard stop.
-- If registry visibility lags, wait and re-run the failed job. Do not move a tag,
-  overwrite a version or force an older version to latest. If the uploaded artifact
+- If registry visibility lags, wait and re-run the failed job.
+  The job allows up to 30 ten-second waits and checks once more after the final
+  wait (five minutes of delays, plus registry request time). It never retries
+  the upload within that verification loop; registry errors still fail closed.
+  The job timeout is 20 minutes to accommodate slow registry responses.
+  Do not move a tag, overwrite a version or force an older version to latest.
+  If the uploaded artifact
   expired, investigate and compare hashes before re-running the full workflow.
 - A release does not deploy SuiteScript to a NetSuite account.

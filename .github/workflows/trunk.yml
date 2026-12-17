@@ -21,11 +21,11 @@ jobs:
       integrity: ${{ steps.archive.outputs.integrity }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
       - name: Validate PR version
@@ -64,7 +64,7 @@ jobs:
         run: |
           export TAG="${TAG:-v$(node -p "require('./package.json').version")}"
           node scripts/publish.cjs check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         id: upload
         if: github.event_name == 'push'
         with:
@@ -101,25 +101,25 @@ jobs:
     needs: [verify, release]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'gildder/netsuite-core'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment: npm-production
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: scripts/publish.cjs
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
       - name: Require an OIDC-capable npm CLI
         run: |
           version=$(npm --version)
           test "$(printf '%s\n' 11.5.1 "$version" | sort -V | head -1)" = 11.5.1
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8.0.2
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact }}
           merge-multiple: true

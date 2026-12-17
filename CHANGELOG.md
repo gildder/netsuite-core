@@ -2,6 +2,11 @@
 
 All notable changes to `netsuite-core` are recorded here. This repository keeps a cumulative package; milestone numbers describe when capabilities were added, not separate npm packages.
 
+## 1.0.3
+
+- Extend npm processing verification to five minutes of waits, including a final read.
+- Update GitHub Actions to Node.js 24-based releases.
+
 ## 1.0.2
 
 - Verify the package archive and publish stable main releases through npm trusted publishing.
